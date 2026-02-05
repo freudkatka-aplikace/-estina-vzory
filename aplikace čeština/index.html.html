@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procvičování vzorů podstatných jmen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a5f4d;
+            --primary-light: #2d7a63;
+            --accent: #e8a435;
+            --bg: #faf8f3;
+            --surface: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #6b6b6b;
+            --correct: #2d7a63;
+            --incorrect: #c84b31;
+            --border: #e5dfd0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(232, 164, 53, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(26, 95, 77, 0.06) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 2px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .quiz-card {
+            background: var(--surface);
+            padding: 50px;
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            border: 3px solid var(--border);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .question-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .info-badge {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .info-badge.secondary {
+            background: var(--accent);
+        }
+
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .word-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 20px 0;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .answer-section {
+            margin: 30px 0;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 1.25rem;
+            border: 3px solid var(--border);
+            border-radius: 16px;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--bg);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 95, 77, 0.1);
+            background: white;
+        }
+
+        input.correct {
+            border-color: var(--correct);
+            background: rgba(45, 122, 99, 0.05);
+        }
+
+        input.incorrect {
+            border-color: var(--incorrect);
+            background: rgba(200, 75, 49, 0.05);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 16px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 95, 77, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .feedback {
+            margin-top: 25px;
+            padding: 20px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: rgba(45, 122, 99, 0.1);
+            color: var(--correct);
+            border: 2px solid var(--correct);
+        }
+
+        .feedback.incorrect {
+            background: rgba(200, 75, 49, 0.1);
+            color: var(--incorrect);
+            border: 2px solid var(--incorrect);
+        }
+
+        .correct-answer {
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .pattern-selector {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 2px solid var(--border);
+        }
+
+        .pattern-selector h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .pattern-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pattern-checkbox:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .pattern-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .pattern-checkbox label {
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .pattern-checkbox input:checked + label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .quiz-card {
+                padding: 30px 20px;
+            }
+
+            .word-display {
+                font-size: 2rem;
+            }
+
+            .pattern-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vzory podstatných jmen</h1>
+            <p class="subtitle">Procvičuj si skloňování zábavně a efektivně</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-number" id="totalQuestions">0</span>
+                <span class="stat-label">Odpovědí</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="correctAnswers">0</span>
+                <span class="stat-label">Správně</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="accuracy">0%</span>
+                <span class="stat-label">Úspěšnost</span>
+            </div>
+        </div>
+
+        <div class="pattern-selector">
+            <h3>Vyber vzory k procvičování:</h3>
+            <div class="pattern-grid" id="patternSelector"></div>
+        </div>
+
+        <div class="quiz-card">
+            <div class="question-info">
+                <span class="info-badge" id="patternName">muž</span>
+                <span class="info-badge secondary" id="caseInfo">1. pád j. č.</span>
+            </div>
+
+            <div class="question">
+                Doplň správný tvar slova:
+            </div>
+
+            <div class="word-display" id="baseWord">—</div>
+
+            <div class="answer-section">
+                <input type="text" id="answerInput" placeholder="Napiš svou odpověď..." autocomplete="off">
+            </div>
+
+            <div class="feedback" id="feedback">
+                <span id="feedbackText"></span>
+                <div class="correct-answer" id="correctAnswer"></div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-primary" id="checkBtn">Zkontrolovat</button>
+                <button class="btn-secondary" id="nextBtn" style="display:none;">Další otázka</button>
+                <button class="btn-secondary" id="skipBtn">Přeskočit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const patterns = {
+            muž: {
+                pattern: 'muž',
+                gender: 'm',
+                words: ['táta', 'hrdina', 'soudce', 'předseda'],
+                forms: {
+                    '1j': ['táta', 'hrdina', 'soudce', 'předseda'],
+                    '2j': ['táty', 'hrdiny', 'soudce', 'předsedy'],
+                    '3j': ['tátovi', 'hrdinovi', 'soudci', 'předsedovi'],
+                    '4j': ['tátu', 'hrdinu', 'soudce', 'předsedu'],
+                    '5j': ['táto', 'hrdino', 'soudce', 'předsedo'],
+                    '6j': ['tátovi', 'hrdinovi', 'soudci', 'předsedovi'],
+                    '7j': ['tátou', 'hrdinou', 'soudcem', 'předsedou'],
+                    '1m': ['tátové', 'hrdinové', 'soudci', 'předsedové'],
+                    '2m': ['tátů', 'hrdinů', 'soudců', 'předsedů'],
+                    '3m': ['tátům', 'hrdinům', 'soudcům', 'předsedům'],
+                    '4m': ['táty', 'hrdiny', 'soudce', 'předsedy'],
+                    '5m': ['tátové', 'hrdinové', 'soudci', 'předsedové'],
+                    '6m': ['tátech', 'hrdinech', 'soudcích', 'předsedech'],
+                    '7m': ['táty', 'hrdiny', 'soudci', 'předsedy']
+                }
+            },
+            hrad: {
+                pattern: 'hrad',
+                gender: 'm',
+                words: ['strom', 'dům', 'dort', 'koš'],
+                forms: {
+                    '1j': ['strom', 'dům', 'dort', 'koš'],
+                    '2j': ['stromu', 'domu', 'dortu', 'koše'],
+                    '3j': ['stromu', 'domu', 'dortu', 'koši'],
+                    '4j': ['strom', 'dům', 'dort', 'koš'],
+                    '5j': ['strome', 'dome', 'dorte', 'koši'],
+                    '6j': ['stromu', 'domu', 'dortu', 'koši'],
+                    '7j': ['stromem', 'domem', 'dortem', 'košem'],
+                    '1m': ['stromy', 'domy', 'dorty', 'koše'],
+                    '2m': ['stromů', 'domů', 'dortů', 'košů'],
+                    '3m': ['stromům', 'domům', 'dortům', 'košům'],
+                    '4m': ['stromy', 'domy', 'dorty', 'koše'],
+                    '5m': ['stromy', 'domy', 'dorty', 'koše'],
+                    '6m': ['stromech', 'domech', 'dortech', 'koších'],
+                    '7m': ['stromy', 'domy', 'dorty', 'koši']
+                }
+            },
+            město: {
+                pattern: 'město',
+                gender: 'n',
+                words: ['okno', 'pero', 'kolo', 'moře'],
+                forms: {
+                    '1j': ['okno', 'pero', 'kolo', 'moře'],
+                    '2j': ['okna', 'pera', 'kola', 'moře'],
+                    '3j': ['oknu', 'peru', 'kolu', 'moři'],
+                    '4j': ['okno', 'pero', 'kolo', 'moře'],
+                    '5j': ['okno', 'pero', 'kolo', 'moře'],
+                    '6j': ['oknu', 'peru', 'kolu', 'moři'],
+                    '7j': ['oknem', 'perem', 'kolem', 'mořem'],
+                    '1m': ['okna', 'pera', 'kola', 'moře'],
+                    '2m': ['oken', 'per', 'kol', 'moří'],
+                    '3m': ['oknům', 'perům', 'kolům', 'mořím'],
+                    '4m': ['okna', 'pera', 'kola', 'moře'],
+                    '5m': ['okna', 'pera', 'kola', 'moře'],
+                    '6m': ['oknech', 'perech', 'kolech', 'mořích'],
+                    '7m': ['okny', 'pery', 'koly', 'moři']
+                }
+            },
+            žena: {
+                pattern: 'žena',
+                gender: 'f',
+                words: ['škola', 'kniha', 'hora', 'ruka'],
+                forms: {
+                    '1j': ['škola', 'kniha', 'hora', 'ruka'],
+                    '2j': ['školy', 'knihy', 'hory', 'ruky'],
+                    '3j': ['škole', 'knize', 'hoře', 'ruce'],
+                    '4j': ['školu', 'knihu', 'horu', 'ruku'],
+                    '5j': ['školo', 'kniho', 'horo', 'ruko'],
+                    '6j': ['škole', 'knize', 'hoře', 'ruce'],
+                    '7j': ['školou', 'knihou', 'horou', 'rukou'],
+                    '1m': ['školy', 'knihy', 'hory', 'ruky'],
+                    '2m': ['škol', 'knih', 'hor', 'rukou'],
+                    '3m': ['školám', 'knihám', 'horám', 'rukám'],
+                    '4m': ['školy', 'knihy', 'hory', 'ruky'],
+                    '5m': ['školy', 'knihy', 'hory', 'ruky'],
+                    '6m': ['školách', 'knihách', 'horách', 'rukách'],
+                    '7m': ['školami', 'knihami', 'horami', 'rukami']
+                }
+            },
+            růže: {
+                pattern: 'růže',
+                gender: 'f',
+                words: ['růže', 'země', 'ulice', 'židle'],
+                forms: {
+                    '1j': ['růže', 'země', 'ulice', 'židle'],
+                    '2j': ['růže', 'země', 'ulice', 'židle'],
+                    '3j': ['růži', 'zemi', 'ulici', 'židli'],
+                    '4j': ['růži', 'zemi', 'ulici', 'židli'],
+                    '5j': ['růže', 'země', 'ulice', 'židle'],
+                    '6j': ['růži', 'zemi', 'ulici', 'židli'],
+                    '7j': ['růží', 'zemí', 'ulicí', 'židlí'],
+                    '1m': ['růže', 'země', 'ulice', 'židle'],
+                    '2m': ['růží', 'zemí', 'ulic', 'židlí'],
+                    '3m': ['růžím', 'zemím', 'ulicím', 'židlím'],
+                    '4m': ['růže', 'země', 'ulice', 'židle'],
+                    '5m': ['růže', 'země', 'ulice', 'židle'],
+                    '6m': ['růžích', 'zemích', 'ulicích', 'židlích'],
+                    '7m': ['růžemi', 'zeměmi', 'ulicemi', 'židlemi']
+                }
+            },
+            píseň: {
+                pattern: 'píseň',
+                gender: 'f',
+                words: ['píseň', 'věc', 'myš', 'postel'],
+                forms: {
+                    '1j': ['píseň', 'věc', 'myš', 'postel'],
+                    '2j': ['písně', 'věci', 'myši', 'postele'],
+                    '3j': ['písni', 'věci', 'myši', 'posteli'],
+                    '4j': ['píseň', 'věc', 'myš', 'postel'],
+                    '5j': ['písni', 'věci', 'myši', 'posteli'],
+                    '6j': ['písni', 'věci', 'myši', 'posteli'],
+                    '7j': ['písní', 'věcí', 'myší', 'postelí'],
+                    '1m': ['písně', 'věci', 'myši', 'postele'],
+                    '2m': ['písní', 'věcí', 'myší', 'postelí'],
+                    '3m': ['písním', 'věcem', 'myším', 'postelím'],
+                    '4m': ['písně', 'věci', 'myši', 'postele'],
+                    '5m': ['písně', 'věci', 'myši', 'postele'],
+                    '6m': ['písních', 'věcech', 'myších', 'postelích'],
+                    '7m': ['písněmi', 'věcmi', 'myšmi', 'postelemi']
+                }
+            },
+            kost: {
+                pattern: 'kost',
+                gender: 'f',
+                words: ['kost', 'radost', 'mladost', 'nemoc'],
+                forms: {
+                    '1j': ['kost', 'radost', 'mladost', 'nemoc'],
+                    '2j': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '3j': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '4j': ['kost', 'radost', 'mladost', 'nemoc'],
+                    '5j': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '6j': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '7j': ['kostí', 'radostí', 'mladostí', 'nemocí'],
+                    '1m': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '2m': ['kostí', 'radostí', 'mladostí', 'nemocí'],
+                    '3m': ['kostem', 'radostem', 'mladostem', 'nemocem'],
+                    '4m': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '5m': ['kosti', 'radosti', 'mladosti', 'nemoci'],
+                    '6m': ['kostech', 'radostech', 'mladostech', 'nemocech'],
+                    '7m': ['kostmi', 'radostmi', 'mladostmi', 'nemocemi']
+                }
+            }
+        };
+
+        const caseNames = {
+            '1j': '1. pád j. č. (kdo, co)',
+            '2j': '2. pád j. č. (koho, čeho)',
+            '3j': '3. pád j. č. (komu, čemu)',
+            '4j': '4. pád j. č. (koho, co)',
+            '5j': '5. pád j. č. (oslovujeme)',
+            '6j': '6. pád j. č. (o kom, o čem)',
+            '7j': '7. pád j. č. (s kým, s čím)',
+            '1m': '1. pád mn. č. (kdo, co)',
+            '2m': '2. pád mn. č. (koho, čeho)',
+            '3m': '3. pád mn. č. (komu, čemu)',
+            '4m': '4. pád mn. č. (koho, co)',
+            '5m': '5. pád mn. č. (oslovujeme)',
+            '6m': '6. pád mn. č. (o kom, o čem)',
+            '7m': '7. pád mn. č. (s kým, s čím)'
+        };
+
+        let currentQuestion = null;
+        let stats = {
+            total: 0,
+            correct: 0
+        };
+
+        let selectedPatterns = Object.keys(patterns);
+
+        // Initialize pattern selector
+        function initPatternSelector() {
+            const selector = document.getElementById('patternSelector');
+            Object.keys(patterns).forEach(pattern => {
+                const div = document.createElement('div');
+                div.className = 'pattern-checkbox';
+                div.innerHTML = `
+                    <input type="checkbox" id="pattern-${pattern}" value="${pattern}" checked>
+                    <label for="pattern-${pattern}">${pattern}</label>
+                `;
+                selector.appendChild(div);
+
+                const checkbox = div.querySelector('input');
+                checkbox.addEventListener('change', updateSelectedPatterns);
+            });
+        }
+
+        function updateSelectedPatterns() {
+            selectedPatterns = Array.from(document.querySelectorAll('#patternSelector input:checked'))
+                .map(cb => cb.value);
+            
+            if (selectedPatterns.length === 0) {
+                alert('Musíš vybrat alespoň jeden vzor!');
+                document.querySelector('#patternSelector input').checked = true;
+                updateSelectedPatterns();
+            } else {
+                generateQuestion();
+            }
+        }
+
+        function generateQuestion() {
+            // Select random pattern from selected ones
+            const patternKey = selectedPatterns[Math.floor(Math.random() * selectedPatterns.length)];
+            const pattern = patterns[patternKey];
+            
+            // Select random word
+            const wordIndex = Math.floor(Math.random() * pattern.words.length);
+            
+            // Select random case (exclude 1j as it's the base form)
+            const cases = Object.keys(pattern.forms).filter(c => c !== '1j');
+            const caseKey = cases[Math.floor(Math.random() * cases.length)];
+            
+            currentQuestion = {
+                pattern: patternKey,
+                wordIndex: wordIndex,
+                baseWord: pattern.words[wordIndex],
+                case: caseKey,
+                correctAnswer: pattern.forms[caseKey][wordIndex]
+            };
+
+            // Update UI
+            document.getElementById('patternName').textContent = patternKey;
+            document.getElementById('caseInfo').textContent = caseNames[caseKey];
+            document.getElementById('baseWord').textContent = currentQuestion.baseWord;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').className = '';
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('checkBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('answerInput').focus();
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answerInput').value.trim().toLowerCase();
+            const correctAnswer = currentQuestion.correctAnswer.toLowerCase();
+            
+            const isCorrect = userAnswer === correctAnswer;
+            
+            stats.total++;
+            if (isCorrect) {
+                stats.correct++;
+            }
+            
+            updateStats();
+            
+            const feedback = document.getElementById('feedback');
+            const feedbackText = document.getElementById('feedbackText');
+            const correctAnswerDiv = document.getElementById('correctAnswer');
+            const answerInput = document.getElementById('answerInput');
+            
+            if (isCorrect) {
+                feedback.classList.add('show', 'correct');
+                feedback.classList.remove('incorrect');
+                feedbackText.textContent = '✓ Výborně! To je správně.';
+                correctAnswerDiv.textContent = '';
+                answerInput.classList.add('correct');
+                answerInput.classList.remove('incorrect');
+            } else {
+                feedback.classList.add('show', 'incorrect');
+                feedback.classList.remove('correct');
+                feedbackText.textContent = '✗ Bohužel, to není správně.';
+                correctAnswerDiv.textContent = `Správná odpověď: ${currentQuestion.correctAnswer}`;
+                answerInput.classList.add('incorrect');
+                answerInput.classList.remove('correct');
+            }
+            
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function updateStats() {
+            document.getElementById('totalQuestions').textContent = stats.total;
+            document.getElementById('correctAnswers').textContent = stats.correct;
+            const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        // Event listeners
+        document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+        document.getElementById('nextBtn').addEventListener('click', generateQuestion);
+        document.getElementById('skipBtn').addEventListener('click', generateQuestion);
+
+        document.getElementById('answerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('checkBtn').style.display !== 'none') {
+                    checkAnswer();
+                } else {
+                    generateQuestion();
+                }
+            }
+        });
+
+        // Initialize
+        initPatternSelector();
+        generateQuestion();
+    </script>
+</body>
+</html>
